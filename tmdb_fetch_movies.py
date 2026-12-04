@@ -93,6 +93,8 @@ for start, end in month_ranges():
     all_rows.extend(rows)
     print(f"{start[:7]}: {len(rows):>5} movies (running total {len(all_rows)})")
 
+# print(all_rows[0])  # print a sample row to see what fields are available 
+
 df = pd.DataFrame(all_rows).drop_duplicates(subset="id")
 df["genres"] = df["genre_ids"].apply(lambda ids: "|".join(genres.get(i, str(i)) for i in ids))
 
@@ -119,6 +121,8 @@ df = (
     .groupby("release_year", sort=False)
     .head(100)
 )
+
+# print(df.columns.tolist())
 
 keep = [
     "id", "title", "original_title", "original_language", "release_year", "release_month",
