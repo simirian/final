@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Top 10 Movie Genres</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; }
+  </style>
+</head>
+<body>
+  <h1>Top 10 Movie Genres</h1>
+  <input type="file" id="csvFile" accept=".csv">
+  <canvas id="genreChart"></canvas>
+
+  <h2>Genre Trends, 2015-2026</h2>
+  <input type="file" id="lineCsvFile" accept=".csv">
+  <canvas id="trendChart"></canvas>
+
+  <script src="pie_chart.js"></script>
+  <script src="line_chart.js"></script>
+</body>
+</html>
