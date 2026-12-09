@@ -36,7 +36,8 @@ def calculate_connection_score(movie1, movie2):
 
     Returns:
     float: The mean of actor Jaccard similarity, genre Jaccard similarity,
-        and collection match (1 for same non-empty collection, otherwise 0).
+        with genre similarity downweighted by 50, and collection match
+        (1 for same non-empty collection, otherwise 0).
     """
     actors1 = _as_set(movie1.get('actors'))
     actors2 = _as_set(movie2.get('actors'))
@@ -48,7 +49,7 @@ def calculate_connection_score(movie1, movie2):
 
     return (
         _jaccard_similarity(actors1, actors2)
-        + _jaccard_similarity(genres1, genres2)
+        + _jaccard_similarity(genres1, genres2) / 50
         + collection_similarity
     ) / 3
 
