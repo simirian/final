@@ -20,6 +20,11 @@ let mouseDownPos = null;
 const NODE_RADIUS = 20; //TO DO: have node radius correspond to movie popularity (setting a default radius for now) */
 const NO_COLLECTION_COLOR = "#e2b18b"; //color of nodes and links not part of a collection
 
+/** True if both ends of the link are in the same collection. */
+const sameCollection = link =>
+  link.source.collection && link.target.collection &&
+  link.source.collection.id === link.target.collection.id;
+
 /** Maps a collection id to a distinct color @type {d3.ScaleOrdinal} */
 const collectionColor = d3.scaleOrdinal(d3.schemeSet3); //change scheme category to change collection colors
 /** The maximum weight of all links. @type {number} */
@@ -161,7 +166,7 @@ const loadMovies = async url => {
 const loadEdges = async file => {
   const rows = await d3.csv(file, d3.autoType); //parses CSV and waits until finished. Turns numbers into numbers and empty cells into null
   for (const row of rows) {
-    if (+row.score > 0.3)
+    if (+row.score > 0)
       links.push(new Link(row));
   }
 };
@@ -243,6 +248,8 @@ const drawNode = node => {
   context.fillStyle = color.formatHex();
   context.fill();
 };
+
+
 
 /**
  * Draws a link on the canvas.
@@ -402,7 +409,7 @@ export const init = async _ => { //async to wait for CSV to finish loading
   window.addEventListener("resize", fillScreenWithCanvas);
 
   const mp = loadMovies("https://raw.githubusercontent.com/simirian/final/refs/heads/data/tmdb_mega.csv");
-  await loadEdges("https://raw.githubusercontent.com/simirian/final/refs/heads/data/tmdb_precomputed_nodes.csv");
+  await loadEdges("./tmdb_precomputed_nodes_test.csv");
   await mp; // load both at once and ensure that everyting is actually loaded before continuing
 
   //scales calculated/built after loading, since they depend on the largest weight in the file
@@ -413,13 +420,19 @@ export const init = async _ => { //async to wait for CSV to finish loading
     .alphaDecay(0.01)
     .force("link", d3.forceLink(links) //springs between connected nodes
       .id(node => node.id) //match numbers in source/target to nodes
-      .distance(100) //resting length
-      .strength(node => node.weight > .4 ? 1 : 0.01)
-    ) //how hard it pulls to the length
-    .force("charge", d3.forceManyBody().strength(-100)) //force that makes every node repel every other node
+      .distance(link => sameCollection(link) ? 60 : 200)
+    .strength(link => sameCollection(link) ? 1 : link.weight * 0.3)
+  )
+    .force("charge", d3.forceManyBody().strength(node => node.collection ? -100 : -300)) //force that makes every node repel every other node
     .force("collide", d3.forceCollide(node => node.r + 5)) //circles of radius r+5 can't overlap
     .force("center", d3.forceCenter()) //keep whole graph centered at (0,0)
-    .on("tick", draw); //every physics step moves the nodes and then calls draw
+    .force("center", d3.forceCenter()) //keep whole graph centered at (0,0)
+    
+    // increasing these values make nodes with no connections not as isolates 
+    .force("x", d3.forceX().strength(0.01)) //weak pull toward x = 0
+    .force("y", d3.forceY().strength(0.01)) //weak pull toward y = 0
+    
+    .on("tick", draw);//every physics step moves the nodes and then calls draw
 
   canvas.addEventListener("mousedown", mapMouseDown);
   canvas.addEventListener("mouseup", mapMouseUp);
